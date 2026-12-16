@@ -50,7 +50,6 @@ struct Game {
     x: i32,
     dust: Vec<Dust>,
     objs: Vec<Obj>,
-    coins: u32,
     msg: String,
     msg_until: Instant,
 }
@@ -73,7 +72,6 @@ impl Game {
                 Obj::new(72, Kind::Crate),
                 Obj::new(88, Kind::Door),
             ],
-            coins: 0,
             msg: String::new(),
             msg_until: now,
         }
@@ -133,16 +131,16 @@ fn sprite(o: &Obj, tick: u128) -> (&'static [&'static str], Color, u16) {
         Kind::Crate => {
             let c = Color::Rgb(150, 105, 60);
             if o.open {
-                (&["┏ ┓", "┗━┛"], c, 0)
+                (&["┏ ┓", "┣ ┫"], c, 0)
             } else {
-                (&["┏━┓", "┗━┛"], c, 0)
+                (&["┏━┓", "┣@┫"], c, 0)
             }
         }
         Kind::Door => {
             if o.open {
-                (&["╔═══╗", "║   ║", "║   ║", "║   ║"], Color::Rgb(90, 65, 40), 0)
+                (&["╔═══╗", "║...║", "║...║", "║...║"], Color::Rgb(80, 55, 30), 0)
             } else {
-                (&["╔═══╗", "║▓▓▓║", "║▓▓▓║", "║▓▓▓║"], Color::Rgb(130, 90, 50), 0)
+                (&["╔═══╗", "║▓▓▓║", "║▓▓■║", "║▓▓▓║"], Color::Rgb(130, 90, 50), 0)
             }
         }
         Kind::Torch => {
@@ -158,23 +156,18 @@ fn sprite(o: &Obj, tick: u128) -> (&'static [&'static str], Color, u16) {
 fn interact(game: &mut Game, room: &Room) {
     let Some(i) = near(game, room) else { return };
 
-    let (text, gain) = {
+    let text = {
         let o = &mut game.objs[i];
         o.open = !o.open;
         match (o.kind, o.open, o.looted) {
-            (Kind::Crate, true, false) => {
-                o.looted = true;
-                ("Найдено 3 монеты".to_string(), 3)
-            }
-            (Kind::Crate, true, true) => ("Ящик пуст".to_string(), 0),
-            (Kind::Crate, false, _) => ("Ящик закрыт".to_string(), 0),
-            (Kind::Door, true, _) => ("Дверь открыта".to_string(), 0),
-            (Kind::Door, false, _) => ("Дверь закрыта".to_string(), 0),
-            _ => (String::new(), 0),
+            (Kind::Crate, true, true) => "Ящик пуст".to_string(),
+            (Kind::Crate, false, _) => "Ящик закрыт".to_string(),
+            (Kind::Door, true, _) => "Дверь открыта".to_string(),
+            (Kind::Door, false, _) => "Дверь закрыта".to_string(),
+            _ => String::new(),
         }
     };
 
-    game.coins += gain;
     game.msg = text;
     game.msg_until = Instant::now() + Duration::from_secs(2);
 }
@@ -194,9 +187,8 @@ fn draw_hud(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
         Span::styled(" Imust ", accent),
         Span::styled(
             format!(
-                "│ x: {:>3} │ монеты: {} │ время: {:02}:{:02}",
+                "│ x: {:>3} │ время: {:02}:{:02}",
                 pos,
-                game.coins,
                 secs / 60,
                 secs % 60
             ),
