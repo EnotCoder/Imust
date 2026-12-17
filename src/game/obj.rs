@@ -1,3 +1,9 @@
+use crate::Game;
+use crate::Room;
+use crate::near;
+
+use std::time::{Duration, Instant};
+
 #[derive(Clone, Copy, PartialEq)]
 pub enum Kind {
     Crate,

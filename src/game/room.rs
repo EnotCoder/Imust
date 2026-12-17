@@ -1,3 +1,8 @@
+use crate::MAP_H;
+use crate::MAP_W;
+use ratatui::layout::Size;
+
+
 #[derive(Clone, Copy)]
 pub struct Room {
     pub rx: u16,
