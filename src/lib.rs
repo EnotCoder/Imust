@@ -13,6 +13,7 @@ pub mod game;
 
 pub use game::*;
 pub use ui::*;
+use crate::input::input;
 
 
 const MAP_H: i32 = 25;
