@@ -1,0 +1,66 @@
+use std::time::{Duration, Instant};
+
+use ratatui::{
+    Frame,
+    layout::Rect,
+    style::{Color, Style},
+    text::{Line, Span},
+    widgets::Paragraph,
+};
+
+pub mod dust;
+pub mod obj;
+pub mod room;
+
+pub use dust::*;
+pub use obj::*;
+pub use room::*;
+
+pub struct Game {
+    pub start: Instant,
+    pub last_move: Instant,
+    pub x: i32,
+    pub dust: Vec<Dust>,
+    pub objs: Vec<Obj>,
+    pub msg: String,
+    pub msg_until: Instant,
+}
+
+impl Game {
+    pub fn new() -> Self {
+        let now = Instant::now();
+        Game {
+            start: now,
+            last_move: now - Duration::from_secs(10),
+            x: 10,
+            dust: Vec::new(),
+            objs: vec![
+                Obj::new(8, Kind::Door),
+                Obj::new(16, Kind::Torch),
+                Obj::new(26, Kind::Crate),
+                Obj::new(40, Kind::Torch),
+                Obj::new(52, Kind::Crate),
+                Obj::new(64, Kind::Torch),
+                Obj::new(72, Kind::Crate),
+                Obj::new(88, Kind::Door),
+            ],
+            msg: String::new(),
+            msg_until: now,
+        }
+    }
+
+    pub fn update(&mut self, room: &Room, now: Instant) {
+        let min = room.left as i32 + 1;
+        let max = (room.right as i32 - 1).max(min);
+        self.x = self.x.clamp(min, max);
+        self.dust
+            .retain(|d| now.duration_since(d.born) < Duration::from_millis(400));
+    }
+}
+
+// индекс объекта (ящик или дверь), рядом с которым стоит игрок
+pub fn near(game: &Game, room: &Room) -> Option<usize> {
+    game.objs.iter().position(|o| {
+        o.kind != Kind::Torch && (game.x - (room.left as i32 + o.ox)).abs() <= 2
+    })
+}

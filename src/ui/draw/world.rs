@@ -8,91 +8,13 @@ use ratatui::{
     widgets::Paragraph,
 };
 
-use crate::Room;
-use crate::MIN_W;
-use crate::MIN_H;
 use crate::Game;
-use crate::near;
-use crate::Kind;
-use crate::Obj;
+use crate::Room;
+use crate::draw::draw_hud;
+use crate::MIN_H;
+use crate::MIN_W;
+use crate::draw::sprite;
 
-// картинка объекта: строки (по 3 символа), цвет, насколько поднять над полом
-pub fn sprite(o: &Obj, tick: u128) -> (&'static [&'static str], Color, u16) {
-    match o.kind {
-        Kind::Crate => {
-            let c = Color::Rgb(150, 105, 60);
-            if o.open {
-                (&["┏ ┓", "┣ ┫"], c, 0)
-            } else {
-                (&["┏━┓", "┣@┫"], c, 0)
-            }
-        }
-        Kind::Door => {
-            if o.open {
-                (&["╔═══╗", "║...║", "║...║", "║...║"], Color::Rgb(80, 55, 30), 0)
-            } else {
-                (&["╔═══╗", "║▓▓▓║", "║▓▓■║", "║▓▓▓║"], Color::Rgb(130, 90, 50), 0)
-            }
-        }
-        Kind::Torch => {
-            if tick % 2 == 0 {
-                (&[" ^ ", " ╽ "], Color::Rgb(255, 160, 40), 2)
-            } else {
-                (&[" * ", " ╽ "], Color::Rgb(255, 200, 70), 2)
-            }
-        }
-    }
-}
-
-pub fn draw_hud(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
-    let area = frame.area();
-    if area.height < 2 {
-        return;
-    }
-    let bar = Style::new().bg(Color::Rgb(30, 30, 40)).fg(Color::Gray);
-    let accent = Style::new().bg(Color::Rgb(30, 30, 40)).fg(Color::Rgb(255, 200, 90));
-
-    // верхняя панель: название, позиция, монеты, время
-    let secs = game.start.elapsed().as_secs();
-    let pos = game.x - room.left as i32;
-    let top = Line::from(vec![
-        Span::styled(" Imust ", accent),
-        Span::styled(
-            format!(
-                "│ x: {:>3} │ время: {:02}:{:02}",
-                pos,
-                secs / 60,
-                secs % 60
-            ),
-            bar,
-        ),
-    ]);
-    frame.render_widget(
-        Paragraph::new(top).style(bar),
-        Rect::new(0, 0, area.width, 1),
-    );
-
-    // нижняя панель: подсказки и сообщение
-    let mut spans = vec![
-        Span::styled(" ←/→ A/D ", accent),
-        Span::styled("двигаться  ", bar),
-        Span::styled("E ", accent),
-        Span::styled(
-            if near(game, room).is_some() { "действие!  " } else { "действие  " },
-            bar,
-        ),
-        Span::styled("Q/Esc ", accent),
-        Span::styled("выход", bar),
-    ];
-    if now < game.msg_until && !game.msg.is_empty() {
-        spans.push(Span::styled("  │ ", bar));
-        spans.push(Span::styled(game.msg.clone(), accent));
-    }
-    frame.render_widget(
-        Paragraph::new(Line::from(spans)).style(bar),
-        Rect::new(0, area.height - 1, area.width, 1),
-    );
-}
 
 pub fn draw(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
     draw_hud(frame, game, room, now);
