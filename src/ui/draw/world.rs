@@ -3,17 +3,13 @@ use std::time::{Duration, Instant};
 use ratatui::{
     Frame,
     layout::Rect,
-    style::{Color, Style},
-    text::{Line, Span},
+    style::Color,
     widgets::Paragraph,
 };
 
-use crate::Game;
-use crate::Room;
-use crate::draw::draw_hud;
-use crate::MIN_H;
-use crate::MIN_W;
-use crate::draw::sprite;
+use crate::game::{Game, Room, MIN_H, MIN_W};
+use super::sprites::sprite;
+use super::hub::draw_hud;
 
 
 

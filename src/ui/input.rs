@@ -1,43 +1,27 @@
-use std::{
-    io,
-    time::{Duration, Instant},
-};
+use std::{io, time::Duration};
 
-use ratatui::{
-    crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers},
-};
+use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 
-use crate::Game;
-use crate::Room;
-use crate::interact;
-use crate::Dust;
+use crate::game::Action;
 
-pub fn input(game: &mut Game, room: &Room) -> io::Result<bool> {
+pub fn read_action() -> io::Result<Action> {
     if !event::poll(Duration::from_millis(16))? {
-        return Ok(false);
+        return Ok(Action::None);
     }
     let Event::Key(key) = event::read()? else {
-        return Ok(false);
+        return Ok(Action::None);
     };
     if key.kind != KeyEventKind::Press {
-        return Ok(false);
+        return Ok(Action::None);
     }
 
     let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
-    let dir = match key.code {
-        KeyCode::Char('c') if ctrl => return Ok(true),
-        KeyCode::Esc | KeyCode::Char('q') => return Ok(true),
-        KeyCode::Char('e') => {
-            interact(game, room);
-            return Ok(false);
-        }
-        KeyCode::Left | KeyCode::Char('a') => -1,
-        KeyCode::Right | KeyCode::Char('d') => 1,
-        _ => return Ok(false),
-    };
-
-    game.dust.push(Dust { x: game.x - dir, born: Instant::now() });
-    game.x += dir;
-    game.last_move = Instant::now();
-    Ok(false)
+    Ok(match key.code {
+        KeyCode::Char('c') if ctrl => Action::Quit,
+        KeyCode::Esc | KeyCode::Char('q') => Action::Quit,
+        KeyCode::Char('e') => Action::Interact,
+        KeyCode::Left | KeyCode::Char('a') => Action::Move(-1),
+        KeyCode::Right | KeyCode::Char('d') => Action::Move(1),
+        _ => Action::None,
+    })
 }

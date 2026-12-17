@@ -1,4 +1,4 @@
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use ratatui::{
     Frame,
@@ -8,9 +8,7 @@ use ratatui::{
     widgets::Paragraph,
 };
 
-use crate::Game;
-use crate::Room;
-use crate::near;
+use crate::game::{Game, Room, near};
 
 pub fn draw_hud(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
     let area = frame.area();

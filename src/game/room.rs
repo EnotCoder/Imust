@@ -1,7 +1,10 @@
-use crate::MAP_H;
-use crate::MAP_W;
 use ratatui::layout::Size;
 
+pub const MAP_H: i32 = 25;
+pub const MAP_W: i32 = MAP_H * 4;
+
+pub const MIN_W: u16 = 8;
+pub const MIN_H: u16 = 15;
 
 #[derive(Clone, Copy)]
 pub struct Room {

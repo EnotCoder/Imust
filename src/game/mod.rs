@@ -1,13 +1,5 @@
 use std::time::{Duration, Instant};
 
-use ratatui::{
-    Frame,
-    layout::Rect,
-    style::{Color, Style},
-    text::{Line, Span},
-    widgets::Paragraph,
-};
-
 pub mod dust;
 pub mod obj;
 pub mod room;
@@ -15,6 +7,14 @@ pub mod room;
 pub use dust::*;
 pub use obj::*;
 pub use room::*;
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Action {
+    Quit,
+    Move(i32),
+    Interact,
+    None
+}
 
 pub struct Game {
     pub start: Instant,
@@ -55,6 +55,18 @@ impl Game {
         self.x = self.x.clamp(min, max);
         self.dust
             .retain(|d| now.duration_since(d.born) < Duration::from_millis(400));
+    }
+    
+    pub fn apply(&mut self, action: Action, room: &Room, now: Instant) {
+        match action {
+            Action::Move(dir) => {
+                self.dust.push(Dust { x: self.x - dir, born: now });
+                self.x += dir;
+                self.last_move = now;
+            }
+            Action::Interact => interact(self, room),
+            _ => {}
+        }
     }
 }
 

@@ -1,5 +1,4 @@
-pub mod draw;
 pub mod input;
+mod draw;
 
-use draw::*;
-use input::*;
+pub use draw::draw;

@@ -1,13 +1,6 @@
-use ratatui::{
-    Frame,
-    layout::Rect,
-    style::{Color, Style},
-    text::{Line, Span},
-    widgets::Paragraph,
-};
+use crate::game::{Kind, Obj};
 
-use crate::Obj;
-use crate::Kind;
+use ratatui::style::Color;
 
 // картинка объекта: строки (по 3 символа), цвет, насколько поднять над полом
 pub fn sprite(o: &Obj, tick: u128) -> (&'static [&'static str], Color, u16) {
