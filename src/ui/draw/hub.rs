@@ -1,5 +1,3 @@
-use std::time::Instant;
-
 use ratatui::{
     Frame,
     layout::Rect,
@@ -7,7 +5,7 @@ use ratatui::{
     text::{Line, Span},
     widgets::Paragraph,
 };
-
+use std::time::Instant;
 use crate::game::{Game, Room, near};
 
 pub fn draw_hud(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {

@@ -1,7 +1,5 @@
 use std::{io, time::Duration};
-
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
-
 use crate::game::Action;
 
 pub fn read_action() -> io::Result<Action> {
