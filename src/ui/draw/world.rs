@@ -14,6 +14,11 @@ use super::hub::draw_hud;
 
 
 pub fn draw(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
+    if game.scene.is_cutscene() {
+        super::cutscene::draw_cutscene(frame, game, room, now);
+        return;
+    }
+
     draw_hud(frame, game, room, now);
 
     if room.rh < MIN_H || room.rw < MIN_W {
