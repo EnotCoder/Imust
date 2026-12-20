@@ -1,16 +1,16 @@
-# Imust
-
 ![Логотип](img/logo.svg)
+
+# Imust
 
 Небольшая игра в терминале на Rust. Персонаж ходит по комнате с каменным полом, поднимает пыль, открывает ящики и двери.
 Запуск
 
-![Скриншот игры](img/prev.png)
+![Скриншот игры](img/prev.svg)
 
 Нужен установленный Rust.
 
 ```bash
-git clone <ссылка-на-репозиторий>
+git clone https://github.com/EnotCoder/Imust.git
 cd imust
 cargo run --release
 ```

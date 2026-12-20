@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 798 474" width="798" height="474">
+<defs>
+<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#3a2a1c"/><rect width="2" height="2" fill="#b8742f"/></pattern>
+</defs>
+<rect width="798" height="474" fill="#55545a"/>
+<rect x="6" y="18" width="784" height="437" fill="#15151d"/>
+<rect x="6" y="298" width="784" height="157" fill="#1b1d2a"/>
+<g font-family="'Courier New',Consolas,monospace" font-weight="bold" xml:space="preserve">
+<text x="6" y="299" font-size="14.4" fill="#a8a8b0" textLength="784" lengthAdjust="spacing">###########################################################################################</text>
+</g>
+<g fill="none" stroke="#b8742f" stroke-width="1.5">
+<rect x="65" y="217" width="34" height="67"/>
+<rect x="68" y="220" width="28" height="64"/>
+<rect x="705" y="217" width="34" height="67"/>
+<rect x="708" y="220" width="28" height="64"/>
+</g>
+<rect x="70" y="227" width="24" height="57" fill="url(#dots)"/>
+<rect x="710" y="227" width="24" height="57" fill="url(#dots)"/>
+<g fill="none" stroke="#b8742f" stroke-width="2.5">
+<rect x="210" y="255" width="17" height="20"/>
+<rect x="418" y="255" width="17" height="20"/>
+<rect x="578" y="255" width="17" height="20"/>
+</g>
+<g font-family="'Courier New',Consolas,monospace" font-weight="bold" font-size="20" text-anchor="middle">
+<g fill="#f0b429">
+<text x="138" y="232">*</text><text x="330" y="232">*</text><text x="522" y="232">*</text>
+</g>
+<g fill="#f0b429">
+<rect x="137" y="236" width="3" height="10"/><rect x="329" y="236" width="3" height="10"/><rect x="521" y="236" width="3" height="10"/>
+</g>
+<g stroke="#8a7a40" stroke-width="1">
+<line x1="138.5" y1="227" x2="138.5" y2="236"/><line x1="330.5" y1="227" x2="330.5" y2="236"/><line x1="522.5" y1="227" x2="522.5" y2="236"/>
+</g>
+<text x="122" y="243" fill="#e8e0d0" font-size="16">o</text>
+<text x="122" y="262" fill="#b0b0b8" font-size="18">/|\</text>
+<text x="122" y="281" fill="#3b6fe0" font-size="18">П</text>
+</g>
+</svg>
