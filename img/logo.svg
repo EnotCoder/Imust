@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+<rect x="10" y="10" width="780" height="380" rx="14" fill="#000" stroke="#fff" stroke-width="6"/>
+<g font-family="'Courier New',Consolas,monospace" font-weight="bold" font-size="22" xml:space="preserve">
+<text x="40" y="56" fill="#8B0000">+------------------------------------------+</text>
+<text x="40" y="82" fill="#8B0000">|<tspan fill="#fff"> root@horror:~# ./run                     </tspan>|</text>
+<text x="40" y="108" fill="#8B0000">+------------------------------------------+</text>
+</g>
+<g font-family="'Courier New',Consolas,monospace" font-weight="bold" font-size="84" xml:space="preserve">
+<text x="64" y="212" fill="#8B0000">&gt; I must</text>
+<text x="60" y="208" fill="#fff">&gt; I must</text>
+<text x="64" y="302" fill="#8B0000">&gt; do it</text>
+<text x="60" y="298" fill="#fff">&gt; do it</text>
+</g>
+<rect x="436" y="240" width="30" height="62" fill="#fff"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect>
+<g font-family="'Courier New',Consolas,monospace" font-weight="bold" font-size="20" fill="#8B0000" xml:space="preserve">
+<text x="40" y="352">[##########..........] 50%  ERR 0xDEAD</text>
+<text x="40" y="376" fill="#fff">/!\ /!\ /!\ ... _ ... SIGKILL ... /!\</text>
+</g>
+</svg>
