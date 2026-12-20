@@ -2,9 +2,9 @@
 <defs>
 <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#3a2a1c"/><rect width="2" height="2" fill="#b8742f"/></pattern>
 </defs>
-<rect width="798" height="474" fill="#55545a"/>
-<rect x="6" y="18" width="784" height="437" fill="#15151d"/>
-<rect x="6" y="298" width="784" height="157" fill="#1b1d2a"/>
+<rect width="798" height="474" fill="#4a4a4a"/>
+<rect x="6" y="18" width="784" height="437" fill="#111111"/>
+<rect x="6" y="298" width="784" height="157" fill="#222222"/>
 <g font-family="'Courier New',Consolas,monospace" font-weight="bold" xml:space="preserve">
 <text x="6" y="299" font-size="14.4" fill="#a8a8b0" textLength="784" lengthAdjust="spacing">###########################################################################################</text>
 </g>

@@ -63,12 +63,28 @@ pub fn draw(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
     let bottom = ry + rh - 1;
 
     for fx in left..=right {
-        buf[(fx, floor_y)].set_symbol("#").set_fg(Color::Rgb(50, 50, 58));
+        buf[(fx, floor_y)].set_symbol("#").set_fg(Color::Rgb(50, 50, 50));
 
         for fy in floor_y + 1..bottom {
             buf[(fx, fy)]
                 .set_symbol("█")
-                .set_fg(Color::Rgb(30, 30, 38));
+                .set_fg(Color::Rgb(30, 30, 30));
+        }
+    }
+
+    // каменный потолок
+    let ceiling_y = floor_y.saturating_sub(8); // высота прохода 8 клеток
+    let top = ry;                              // верх области
+
+    for fx in left..=right {
+        // линия потолка
+        buf[(fx, ceiling_y)].set_symbol("#").set_fg(Color::Rgb(50, 50, 50));
+
+        // заливка над потолком, от верха области до линии потолка
+        for fy in top..ceiling_y {
+            buf[(fx, fy)]
+                .set_symbol("█")
+                .set_fg(Color::Rgb(30, 30, 30));
         }
     }
 
