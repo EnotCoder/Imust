@@ -19,6 +19,14 @@ pub enum Action {
     None,
 }
 
+#[derive(Clone, Copy)]
+pub struct Transition {
+    pub to: Scene,
+    pub start: Instant,
+    pub duration: Duration,
+    pub switched: bool,
+}
+
 pub struct Game {
     pub start: Instant,
     pub last_move: Instant,
@@ -29,6 +37,7 @@ pub struct Game {
     pub msg_until: Instant,
     pub scene: Scene,
     pub scene_start: Instant,
+    pub transition: Option<Transition>,
 }
 
 impl Game {
@@ -38,9 +47,20 @@ impl Game {
         self.start = now; // таймер на 25 минут пойдёт с начала сцены
     }
 
+    pub fn transition_to(&mut self, scene: Scene, now: Instant) {
+        if self.transition.is_none() {
+            self.transition = Some(Transition {
+                to: scene,
+                start: now,
+                duration: Duration::from_millis(900),
+                switched: false,
+            });
+        }
+    }
+
     fn finish_cutscene(&mut self, now: Instant) {
         if let Some(next) = self.scene.next() {
-            self.set_scene(next, now);
+            self.transition_to(next, now);
         }
     }
 
@@ -65,11 +85,25 @@ impl Game {
             msg_until: now,
             scene: Scene::Menu,
             scene_start: now,
+            transition: None,
         }
     }
 
     pub fn update(&mut self, room: &Room, now: Instant) {
-        if let Some(d) = self.scene.duration() {
+        if let Some(tr) = self.transition {
+            let elapsed = now.duration_since(tr.start);
+            if elapsed >= tr.duration {
+                if !tr.switched {
+                    self.set_scene(tr.to, now);
+                }
+                self.transition = None;
+            } else if !tr.switched && elapsed >= tr.duration / 2 {
+                self.set_scene(tr.to, now);
+                if let Some(t) = self.transition.as_mut() {
+                    t.switched = true;
+                }
+            }
+        } else if let Some(d) = self.scene.duration() {
             if now.duration_since(self.scene_start) >= d {
                 self.finish_cutscene(now);
             }
@@ -83,6 +117,9 @@ impl Game {
 
     // возвращает true, если игру нужно завершить
     pub fn apply(&mut self, action: Action, room: &Room, now: Instant) -> bool {
+        if self.transition.is_some() {
+            return false;
+        }
         if self.scene == Scene::Menu {
             if action == Action::Confirm {
                 self.finish_cutscene(now);

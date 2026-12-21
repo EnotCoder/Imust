@@ -12,6 +12,13 @@ use super::sprites::sprite;
 use super::hub::draw_hud;
 
 pub fn draw(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
+    draw_scene(frame, game, room, now);
+    if game.transition.is_some() {
+        super::transition::draw_transition(frame, game, now);
+    }
+}
+
+fn draw_scene(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
     if game.scene == Scene::Menu {
         super::menu::draw_menu(frame, game, room, now);
         return;
