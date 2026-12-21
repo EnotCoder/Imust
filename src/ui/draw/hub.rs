@@ -16,14 +16,14 @@ pub fn draw_hud(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
     let bar = Style::new().bg(Color::Rgb(30, 30, 40)).fg(Color::Gray);
     let accent = Style::new().bg(Color::Rgb(30, 30, 40)).fg(Color::Rgb(255, 200, 90));
 
-    // верхняя панель: название, позиция, монеты, время
+    // верхняя панель: название, место, позиция, время
     let secs = game.start.elapsed().as_secs();
     let pos = game.x - room.left as i32;
     let top = Line::from(vec![
         Span::styled(" Imust ", accent),
         Span::styled(
             format!(
-                "│ x: {:>3} │ время: {:02}:{:02}",
+                "│ Подъезд │ x: {:>3} │ время: {:02}:{:02}",
                 pos,
                 secs / 60,
                 secs % 60

@@ -17,19 +17,42 @@ fn hash(a: u32, b: u32) -> u32 {
     h ^ (h >> 16)
 }
 
+// спрайт из строк, рисуется с левым верхним углом в (x, y)
+fn draw_sprite(buf: &mut ratatui::buffer::Buffer, x: i32, y: u16, rows: &[(&str, Color)], left: u16, right: u16) {
+    for (r, (row, col)) in rows.iter().enumerate() {
+        for (c, ch) in row.chars().enumerate() {
+            if ch == ' ' {
+                continue;
+            }
+            let tx = x + c as i32;
+            if tx < left as i32 || tx > right as i32 {
+                continue;
+            }
+            let mut tmp = [0u8; 4];
+            buf[(tx as u16, y + r as u16)]
+                .set_symbol(ch.encode_utf8(&mut tmp))
+                .set_fg(*col);
+        }
+    }
+}
+
 pub fn draw_cutscene(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
     let area = frame.area();
     if room.rh < MIN_H || room.rw < MIN_W {
-        frame.render_widget(
-            Paragraph::new("Окно слишком маленькое"),
-            Rect::new(0, 0, area.width, 1),
-        );
+        if area.height > 0 {
+            frame.render_widget(
+                Paragraph::new("Окно слишком маленькое"),
+                Rect::new(0, 0, area.width, 1),
+            );
+        }
         return;
     }
     let Some(total) = game.scene.duration() else { return };
 
     let elapsed = now.duration_since(game.scene_start);
-    let p = (elapsed.as_secs_f32() / total.as_secs_f32()).min(1.0);
+    let elapsed_ms = elapsed.as_millis();
+    let total_ms = total.as_millis().max(1);
+    let p = (elapsed_ms as f32 / total_ms as f32).min(1.0);
 
     let Room { rx, ry, rw, rh, floor_y, left, right } = *room;
     let bottom = ry + rh - 1;
@@ -37,25 +60,82 @@ pub fn draw_cutscene(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
 
     let buf = frame.buffer_mut();
 
-    // небо со звёздами
+    // ночное небо
+    let sky_bg = Color::Rgb(8, 10, 20);
     for y in ry + 1..floor_y {
         for x in left..=right {
-            if hash(x as u32, y as u32) % 53 == 0 {
-                buf[(x, y)].set_symbol("*").set_fg(Color::Rgb(130, 130, 160));
+            buf[(x, y)].set_symbol(" ").set_bg(sky_bg);
+        }
+    }
+
+    // звёзды
+    for y in ry + 1..floor_y {
+        for x in left..=right {
+            match hash(x as u32, y as u32) % 83 {
+                0 => {
+                    buf[(x, y)]
+                        .set_symbol("*")
+                        .set_fg(Color::Rgb(175, 180, 205))
+                        .set_bg(sky_bg);
+                }
+                7 => {
+                    buf[(x, y)]
+                        .set_symbol("·")
+                        .set_fg(Color::Rgb(105, 110, 140))
+                        .set_bg(sky_bg);
+                }
+                _ => {}
             }
         }
     }
 
-    // тротуар и дорога
+    // луна
+    let moon_x = left + 5;
+    let moon_y = ry + 2;
+    if moon_x <= right && moon_y < floor_y {
+        buf[(moon_x, moon_y)]
+            .set_symbol("●")
+            .set_fg(Color::Rgb(228, 222, 184))
+            .set_bg(sky_bg);
+    }
+
+    // земля и трава
     for x in left..=right {
-        buf[(x, floor_y)].set_symbol("#").set_fg(Color::Rgb(95, 95, 105));
+        buf[(x, floor_y)]
+            .set_symbol("▀")
+            .set_fg(Color::Rgb(58, 86, 60))
+            .set_bg(Color::Rgb(16, 18, 20));
         for y in floor_y + 1..bottom {
-            buf[(x, y)].set_symbol("█").set_fg(Color::Rgb(30, 30, 30));
+            buf[(x, y)]
+                .set_symbol("█")
+                .set_fg(Color::Rgb(22, 25, 22));
         }
     }
 
-    // Артём идёт слева направо
-    let step = (elapsed.as_millis() / 110) as usize % 4;
+    // несколько кустов
+    let bush_top = Color::Rgb(62, 108, 68);
+    let bush_body = Color::Rgb(44, 82, 52);
+    let bush = [
+        (" *@8@* ", bush_top),
+        ("*#####*", bush_body),
+    ];
+    for ox in [rw / 8, rw * 3 / 10, rw * 4 / 5] {
+        let bx = (left as i32 + ox as i32).min(right as i32 - 6).max(left as i32);
+        draw_sprite(buf, bx, floor_y - 2, &bush, left, right);
+    }
+
+    // одна лавочка
+    let bench = [
+        ("_______", Color::Rgb(116, 82, 52)),
+        ("█     █", Color::Rgb(84, 60, 40)),
+    ];
+    let bench_x = (left as i32 + (rw / 2) as i32 + 4)
+        .min(right as i32 - 6)
+        .max(left as i32);
+    draw_sprite(buf, bench_x, floor_y - 2, &bench, left, right);
+
+    // герой идёт слева направо
+    let step = (elapsed_ms / 110) as usize % 4;
     let head = if step % 2 == 1 { "o" } else { "O" };
     let arms = [
         ["/", "|", "\\"],
@@ -65,8 +145,8 @@ pub fn draw_cutscene(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
     ][step];
     let legs = ["/", "|", "\\", "|"][step];
 
-    let start = left + 1;
-    let end = right.saturating_sub(5).max(start);
+    let start = left + 2;
+    let end = right.saturating_sub(7).max(start);
     let px = start + ((end - start) as f32 * p) as u16;
 
     buf[(px, floor_y - 3)]
@@ -92,17 +172,23 @@ pub fn draw_cutscene(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
     }
 
     // титры сверху, подсказка снизу
-    let caption = if p < 0.6 {
-        "Сегодня вечером всё пошло не так..."
-    } else {
+    let caption = if p < 0.32 {
         "Петровское, 815. Дом 10."
+    } else if p < 0.68 {
+        "Поздний вечер. Двор тихий…"
+    } else {
+        "Сегодня вечером всё пошло не так…"
     };
     frame.render_widget(
-        Paragraph::new(caption).centered(),
+        Paragraph::new(caption)
+            .centered()
+            .style(Color::Rgb(228, 220, 196)),
         Rect::new(0, 0, area.width, 1),
     );
     frame.render_widget(
-        Paragraph::new("E — пропустить").centered().style(Color::DarkGray),
+        Paragraph::new("E / Enter — пропустить")
+            .centered()
+            .style(Color::DarkGray),
         Rect::new(0, area.height - 1, area.width, 1),
     );
 }

@@ -1,9 +1,12 @@
 use std::time::Duration;
 
-#[derive(Clone, Copy, PartialEq)]
+pub const MENU_ITEMS: [&str; 2] = ["Играть", "Выход"];
+
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Scene {
-    RoadCrossing, // ролик
-    Entrance,     // игра у подъезда
+    Menu,         // главное меню
+    RoadCrossing, // ролик на улице
+    Entrance,     // подъезд
 }
 
 impl Scene {
@@ -11,9 +14,10 @@ impl Scene {
         self.duration().is_some()
     }
 
-    // сколько длится ролик; None — обычная игровая сцена
+    // сколько длится ролик; None — обычная сцена
     pub fn duration(self) -> Option<Duration> {
         match self {
+            Scene::Menu => None,
             Scene::RoadCrossing => Some(Duration::from_secs(6)),
             Scene::Entrance => None,
         }
@@ -21,6 +25,7 @@ impl Scene {
 
     pub fn next(self) -> Option<Scene> {
         match self {
+            Scene::Menu => Some(Scene::RoadCrossing),
             Scene::RoadCrossing => Some(Scene::Entrance),
             Scene::Entrance => None,
         }

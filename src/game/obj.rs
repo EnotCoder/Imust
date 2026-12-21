@@ -1,12 +1,15 @@
 use super::{Game, Room};
-use std::time::{Duration, Instant};
 use super::near;
+use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Kind {
-    Crate,
     Door,
-    Torch,
+    Mailbox,
+    Elevator,
+    Radiator,
+    Panel,
+    Stairs,
 }
 
 // объект на карте; ox — смещение от левого края комнаты
@@ -14,12 +17,11 @@ pub struct Obj {
     pub ox: i32,
     pub kind: Kind,
     pub open: bool,
-    pub looted: bool,
 }
 
 impl Obj {
     pub fn new(ox: i32, kind: Kind) -> Self {
-        Obj { ox, kind, open: false, looted: false }
+        Obj { ox, kind, open: false }
     }
 }
 
@@ -29,15 +31,22 @@ pub fn interact(game: &mut Game, room: &Room) {
     let text = {
         let o = &mut game.objs[i];
         o.open = !o.open;
-        match (o.kind, o.open, o.looted) {
-            (Kind::Crate, true, true) => "Ящик пуст".to_string(),
-            (Kind::Crate, false, _) => "Ящик закрыт".to_string(),
-            (Kind::Door, true, _) => "Дверь открыта".to_string(),
-            (Kind::Door, false, _) => "Дверь закрыта".to_string(),
-            _ => String::new(),
+        match (o.kind, o.open) {
+            (Kind::Door, true) => "Дверь открыта",
+            (Kind::Door, false) => "Дверь закрыта",
+            (Kind::Mailbox, true) => "Почтовые ящики открыты",
+            (Kind::Mailbox, false) => "Почтовые ящики заперты",
+            (Kind::Elevator, true) => "Лифт открыт",
+            (Kind::Elevator, false) => "Лифт закрыт. Кнопка не горит",
+            (Kind::Radiator, true) => "Батарея тёплая",
+            (Kind::Radiator, false) => "Батарея еле тёплая",
+            (Kind::Panel, true) => "Щиток открыт",
+            (Kind::Panel, false) => "Щиток закрыт",
+            (Kind::Stairs, true) => "Лестница ведёт наверх",
+            (Kind::Stairs, false) => "Сверху скрипят половицы",
         }
     };
 
-    game.msg = text;
+    game.msg = text.to_string();
     game.msg_until = Instant::now() + Duration::from_secs(2);
 }

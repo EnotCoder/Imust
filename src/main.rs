@@ -17,7 +17,11 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
 
         match ui::input::read_action()? {
             Action::Quit => return Ok(()),
-            action => game.apply(action, &room, now),
+            action => {
+                if game.apply(action, &room, now) {
+                    return Ok(());
+                }
+            }
         }
     }
 }

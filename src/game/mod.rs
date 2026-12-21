@@ -14,8 +14,11 @@ pub use room::*;
 pub enum Action {
     Quit,
     Move(i32),
+    Up,
+    Down,
     Interact,
-    None
+    Confirm,
+    None,
 }
 
 pub struct Game {
@@ -28,6 +31,7 @@ pub struct Game {
     pub msg_until: Instant,
     pub scene: Scene,
     pub scene_start: Instant,
+    pub menu_index: usize,
 }
 
 impl Game {
@@ -48,22 +52,24 @@ impl Game {
         Game {
             start: now,
             last_move: now - Duration::from_secs(10),
-            x: 10,
+            x: 12,
             dust: Vec::new(),
             objs: vec![
-                Obj::new(8, Kind::Door),
-                Obj::new(16, Kind::Torch),
-                Obj::new(26, Kind::Crate),
-                Obj::new(40, Kind::Torch),
-                Obj::new(52, Kind::Crate),
-                Obj::new(64, Kind::Torch),
-                Obj::new(72, Kind::Crate),
-                Obj::new(88, Kind::Door),
+                Obj::new(6, Kind::Door),      // входная дверь
+                Obj::new(14, Kind::Mailbox),  // почтовые ящики
+                Obj::new(22, Kind::Radiator), // батарея
+                Obj::new(30, Kind::Panel),    // электрощиток
+                Obj::new(38, Kind::Door),     // квартира
+                Obj::new(50, Kind::Elevator), // лифт
+                Obj::new(64, Kind::Stairs),   // лестница
+                Obj::new(76, Kind::Door),     // квартира
+                Obj::new(86, Kind::Radiator), // батарея
             ],
             msg: String::new(),
             msg_until: now,
-            scene: Scene::RoadCrossing,
+            scene: Scene::Menu,
             scene_start: now,
+            menu_index: 0,
         }
     }
 
@@ -79,13 +85,30 @@ impl Game {
         self.dust
             .retain(|d| now.duration_since(d.born) < Duration::from_millis(400));
     }
-    
-    pub fn apply(&mut self, action: Action, room: &Room, now: Instant) {
+
+    // возвращает true, если игру нужно завершить
+    pub fn apply(&mut self, action: Action, room: &Room, now: Instant) -> bool {
+        if self.scene == Scene::Menu {
+            let n = MENU_ITEMS.len();
+            match action {
+                Action::Up => self.menu_index = (self.menu_index + n - 1) % n,
+                Action::Down => self.menu_index = (self.menu_index + 1) % n,
+                Action::Confirm => {
+                    if self.menu_index == 0 {
+                        self.finish_cutscene(now);
+                    } else {
+                        return true;
+                    }
+                }
+                _ => {}
+            }
+            return false;
+        }
         if self.scene.is_cutscene() {
-            if action == Action::Interact {
+            if matches!(action, Action::Interact | Action::Confirm) {
                 self.finish_cutscene(now);
             }
-            return;
+            return false;
         }
         match action {
             Action::Move(dir) => {
@@ -96,12 +119,13 @@ impl Game {
             Action::Interact => interact(self, room),
             _ => {}
         }
+        false
     }
 }
 
 // индекс объекта (ящик или дверь), рядом с которым стоит игрок
 pub fn near(game: &Game, room: &Room) -> Option<usize> {
     game.objs.iter().position(|o| {
-        o.kind != Kind::Torch && (game.x - (room.left as i32 + o.ox)).abs() <= 2
+        (game.x - (room.left as i32 + o.ox)).abs() <= 2
     })
 }
