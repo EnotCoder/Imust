@@ -14,8 +14,6 @@ pub use room::*;
 pub enum Action {
     Quit,
     Move(i32),
-    Up,
-    Down,
     Interact,
     Confirm,
     None,
@@ -31,7 +29,6 @@ pub struct Game {
     pub msg_until: Instant,
     pub scene: Scene,
     pub scene_start: Instant,
-    pub menu_index: usize,
 }
 
 impl Game {
@@ -61,7 +58,6 @@ impl Game {
                 Obj::new(30, Kind::Panel),    // электрощиток
                 Obj::new(38, Kind::Door),     // квартира
                 Obj::new(50, Kind::Elevator), // лифт
-                Obj::new(64, Kind::Stairs),   // лестница
                 Obj::new(76, Kind::Door),     // квартира
                 Obj::new(86, Kind::Radiator), // батарея
             ],
@@ -69,7 +65,6 @@ impl Game {
             msg_until: now,
             scene: Scene::Menu,
             scene_start: now,
-            menu_index: 0,
         }
     }
 
@@ -89,18 +84,8 @@ impl Game {
     // возвращает true, если игру нужно завершить
     pub fn apply(&mut self, action: Action, room: &Room, now: Instant) -> bool {
         if self.scene == Scene::Menu {
-            let n = MENU_ITEMS.len();
-            match action {
-                Action::Up => self.menu_index = (self.menu_index + n - 1) % n,
-                Action::Down => self.menu_index = (self.menu_index + 1) % n,
-                Action::Confirm => {
-                    if self.menu_index == 0 {
-                        self.finish_cutscene(now);
-                    } else {
-                        return true;
-                    }
-                }
-                _ => {}
+            if action == Action::Confirm {
+                self.finish_cutscene(now);
             }
             return false;
         }

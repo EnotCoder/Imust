@@ -19,8 +19,6 @@ pub fn read_action() -> io::Result<Action> {
         KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('й') => Action::Quit,
         KeyCode::Char('e') | KeyCode::Char('у') => Action::Interact,
         KeyCode::Char(' ') | KeyCode::Enter => Action::Confirm,
-        KeyCode::Up | KeyCode::Char('w') | KeyCode::Char('ц') => Action::Up,
-        KeyCode::Down | KeyCode::Char('s') | KeyCode::Char('ы') => Action::Down,
         KeyCode::Left | KeyCode::Char('a') | KeyCode::Char('ф') => Action::Move(-1),
         KeyCode::Right | KeyCode::Char('d') | KeyCode::Char('в') => Action::Move(1),
         _ => Action::None,

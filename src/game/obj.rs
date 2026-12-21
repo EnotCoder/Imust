@@ -9,7 +9,6 @@ pub enum Kind {
     Elevator,
     Radiator,
     Panel,
-    Stairs,
 }
 
 // объект на карте; ox — смещение от левого края комнаты
@@ -42,8 +41,6 @@ pub fn interact(game: &mut Game, room: &Room) {
             (Kind::Radiator, false) => "Батарея еле тёплая",
             (Kind::Panel, true) => "Щиток открыт",
             (Kind::Panel, false) => "Щиток закрыт",
-            (Kind::Stairs, true) => "Лестница ведёт наверх",
-            (Kind::Stairs, false) => "Сверху скрипят половицы",
         }
     };
 

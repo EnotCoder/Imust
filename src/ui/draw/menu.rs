@@ -8,16 +8,15 @@ use ratatui::{
     widgets::Paragraph,
 };
 
-use crate::game::{Game, Room, MENU_ITEMS, MIN_H, MIN_W};
+use crate::game::{Game, Room, MIN_H, MIN_W};
 
-const TITLE: [&str; 6] = [
-    " ██╗███╗   ███╗██╗   ██╗███████╗████████╗",
-    " ██║████╗ ████║██║   ██║██╔════╝╚══██╔══╝",
-    " ██║██╔████╔██║██║   ██║███████╗   ██║   ",
-    " ██║██║╚██╔╝██║██║   ██║╚════██║   ██║   ",
-    " ██║██║ ╚═╝ ██║╚██████╔╝███████║   ██║   ",
-    " ╚═╝╚═╝     ╚═╝ ╚═════╝ ╚══════╝   ╚═╝   ",
-];
+const RED: Color = Color::Rgb(139, 0, 0);
+const WHITE: Color = Color::Rgb(255, 255, 255);
+const BG: Color = Color::Rgb(0, 0, 0);
+
+fn bold(color: Color) -> Style {
+    Style::new().fg(color).add_modifier(Modifier::BOLD)
+}
 
 pub fn draw_menu(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
     if room.rh < MIN_H || room.rw < MIN_W {
@@ -43,85 +42,64 @@ pub fn draw_menu(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
             if y == ry || y == bottom || x == rx || x == rx + rw - 1 {
                 cell.set_symbol("█").set_fg(Color::DarkGray).set_bg(Color::Reset);
             } else {
-                cell.set_symbol(" ").set_bg(Color::Rgb(10, 12, 18));
+                cell.set_symbol(" ").set_bg(BG);
             }
         }
     }
 
-    let full = inner_w >= TITLE[0].chars().count() as u16 + 4 && rh >= 18;
+    let anim = now.duration_since(game.scene_start).as_millis();
+    let cursor = if (anim / 500) % 2 == 0 { "█" } else { " " };
+
+    // логотип как в img/logo.svg
+    let full = inner_w >= 48 && rh >= 18;
     let mut lines: Vec<Line> = Vec::new();
 
     if full {
-        let shades = [
-            Color::Rgb(255, 214, 120),
-            Color::Rgb(250, 190, 96),
-            Color::Rgb(238, 166, 80),
-            Color::Rgb(216, 142, 74),
-            Color::Rgb(188, 120, 74),
-            Color::Rgb(156, 102, 78),
-        ];
-        for (row, shade) in TITLE.iter().zip(shades) {
-            lines.push(Line::from(Span::styled(
-                *row,
-                Style::new().fg(shade).add_modifier(Modifier::BOLD),
-            )));
-        }
-    } else {
         lines.push(Line::from(Span::styled(
-            "I M U S T",
-            Style::new()
-                .fg(Color::Rgb(255, 205, 100))
-                .add_modifier(Modifier::BOLD),
+            "+------------------------------------------+",
+            bold(RED),
         )));
-    }
-
-    lines.push(Line::from(""));
-    lines.push(Line::from(Span::styled(
-        "терминальная история",
-        Style::new().fg(Color::Rgb(130, 135, 150)),
-    )));
-    lines.push(Line::from(""));
-    if full {
+        lines.push(Line::from(vec![
+            Span::styled("|", bold(RED)),
+            Span::styled(" root@horror:~# ./run                     ", bold(WHITE)),
+            Span::styled("|", bold(RED)),
+        ]));
+        lines.push(Line::from(Span::styled(
+            "+------------------------------------------+",
+            bold(RED),
+        )));
         lines.push(Line::from(""));
+        lines.push(Line::from(Span::styled("> I must", bold(WHITE))));
+        lines.push(Line::from(vec![
+            Span::styled("> do it", bold(WHITE)),
+            Span::styled(cursor, bold(WHITE)),
+        ]));
+        lines.push(Line::from(""));
+        lines.push(Line::from(Span::styled(
+            "[##########..........] 50%  ERR 0xDEAD",
+            bold(RED),
+        )));
+        lines.push(Line::from(Span::styled(
+            "/!\\ /!\\ /!\\ ... _ ... SIGKILL ... /!\\",
+            bold(WHITE),
+        )));
+    } else {
+        lines.push(Line::from(Span::styled("> I must", bold(WHITE))));
+        lines.push(Line::from(vec![
+            Span::styled("> do it", bold(WHITE)),
+            Span::styled(cursor, bold(WHITE)),
+        ]));
     }
 
-    let tick = now.duration_since(game.scene_start).as_millis() / 450;
-    for (i, item) in MENU_ITEMS.iter().enumerate() {
-        if i == game.menu_index {
-            let arrow = if tick % 2 == 0 { "»" } else { ">" };
-            lines.push(Line::from(vec![
-                Span::styled(
-                    format!("{} ", arrow),
-                    Style::new().fg(Color::Rgb(255, 200, 90)),
-                ),
-                Span::styled(
-                    *item,
-                    Style::new()
-                        .fg(Color::Rgb(255, 228, 165))
-                        .add_modifier(Modifier::BOLD),
-                ),
-            ]));
-        } else {
-            lines.push(Line::from(Span::styled(
-                format!("  {}", item),
-                Style::new().fg(Color::Rgb(140, 145, 160)),
-            )));
-        }
-    }
-
-    lines.push(Line::from(""));
-    lines.push(Line::from(Span::styled(
-        "Петровское, 815 · Дом 10",
-        Style::new().fg(Color::Rgb(72, 78, 94)),
-    )));
     lines.push(Line::from(""));
     lines.push(Line::from(vec![
-        Span::styled("↑/↓ ", Style::new().fg(Color::Rgb(255, 200, 90))),
-        Span::styled("выбор   ", Style::new().fg(Color::Gray)),
-        Span::styled("Enter ", Style::new().fg(Color::Rgb(255, 200, 90))),
-        Span::styled("подтвердить   ", Style::new().fg(Color::Gray)),
-        Span::styled("Q ", Style::new().fg(Color::Rgb(255, 200, 90))),
-        Span::styled("выход", Style::new().fg(Color::Gray)),
+        Span::styled(
+            "Enter",
+            Style::new()
+                .fg(RED)
+                .add_modifier(Modifier::BOLD),
+        ),
+        Span::styled(" — начать игру", Style::new().fg(Color::Rgb(190, 190, 200))),
     ]));
 
     let total = lines.len() as u16;

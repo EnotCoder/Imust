@@ -109,19 +109,6 @@ fn draw_entrance(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
         buf[(lx, ly)].set_symbol(sym).set_fg(col);
     }
 
-    // номер дома на стене
-    let gy = (ceiling_y + 2).min(floor_y - 1);
-    let mut cx = left as i32 + 70;
-    for ch in "815".chars() {
-        if cx >= left as i32 && cx <= right as i32 {
-            let mut tmp = [0u8; 4];
-            buf[(cx as u16, gy)]
-                .set_symbol(ch.encode_utf8(&mut tmp))
-                .set_fg(Color::Rgb(120, 124, 130));
-        }
-        cx += 1;
-    }
-
     // пол
     for x in left..=right {
         buf[(x, floor_y)]

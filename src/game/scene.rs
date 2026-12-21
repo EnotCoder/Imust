@@ -1,7 +1,5 @@
 use std::time::Duration;
 
-pub const MENU_ITEMS: [&str; 2] = ["Играть", "Выход"];
-
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Scene {
     Menu,         // главное меню

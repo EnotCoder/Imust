@@ -69,10 +69,5 @@ pub fn sprite(o: &Obj, _tick: u128) -> (&'static [&'static str], Color, u16) {
                 )
             }
         }
-        Kind::Stairs => (
-             &["        ┏━┛","      ┏━┛", "    ┏━┛", "  ┏━┛ ", "┏━┛  "],
-            Color::Rgb(124, 118, 106),
-            0,
-        ),
     }
 }
