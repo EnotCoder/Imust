@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 460" width="820" height="460">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#090b12"/>
+<stop offset="1" stop-color="#040509"/>
+</linearGradient>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+<rect y="2" width="4" height="1" fill="#ffffff" opacity="0.035"/>
+</pattern>
+<filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+<feGaussianBlur stdDeviation="4" result="b"/>
+<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+
+<rect width="820" height="460" fill="url(#bg)"/>
+<rect x="18" y="18" width="784" height="424" rx="12" fill="#07080d" stroke="#3b3d46" stroke-width="2"/>
+<rect x="18" y="18" width="784" height="424" rx="12" fill="url(#scan)"/>
+
+<rect x="18" y="18" width="784" height="3" fill="#ffffff" opacity="0.05">
+<animate attributeName="y" values="18;440;18" dur="7s" repeatCount="indefinite"/>
+</rect>
+
+<text x="410" y="50" text-anchor="middle" fill="#6c7080" font-size="14" font-family="'Courier New',Consolas,monospace" letter-spacing="4">PETROVSKOE // TERMINAL</text>
+
+<g font-family="'Courier New',Consolas,monospace" font-weight="bold" font-size="20" xml:space="preserve">
+<text x="146" y="102" fill="#8B0000">+------------------------------------------+</text>
+<text x="146" y="128"><tspan fill="#8B0000">|</tspan><tspan fill="#ffffff"> root@horror:~# ./run                     </tspan><tspan fill="#8B0000">|</tspan></text>
+<text x="146" y="154" fill="#8B0000">+------------------------------------------+</text>
+</g>
+
+<g font-family="'Courier New',Consolas,monospace" font-weight="bold" font-size="56">
+<text x="280" y="266" fill="#8B0000" opacity="0.55">&gt; I must</text>
+<text x="276" y="262" fill="#ffffff">&gt; I must</text>
+<text x="296" y="322" fill="#8B0000" opacity="0.55">&gt; do it</text>
+<text x="292" y="318" fill="#ffffff">&gt; do it</text>
+</g>
+
+<rect x="533" y="278" width="20" height="42" fill="#ffffff">
+<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.45;0.5;0.95;1" dur="1s" repeatCount="indefinite"/>
+</rect>
+
+<g font-family="'Courier New',Consolas,monospace" font-weight="bold" font-size="20" xml:space="preserve">
+<text x="182" y="368" fill="#8B0000">[##########..........] 50%  ERR 0xDEAD</text>
+<text x="188" y="394" fill="#ffffff">/!\ /!\ /!\ ... _ ... SIGKILL ... /!\</text>
+</g>
+
+<g font-family="'Courier New',Consolas,monospace" font-size="18">
+<animate attributeName="opacity" values="1;0.5;1" dur="2.2s" repeatCount="indefinite"/>
+<rect x="280" y="405" width="94" height="30" rx="5" fill="#15120a" stroke="#ffc85a" stroke-width="1.5"/>
+<text x="327" y="426" text-anchor="middle" fill="#ffc85a" font-weight="bold">ENTER</text>
+<text x="388" y="426" fill="#c8c8d0">— начать игру</text>
+</g>
+
+<rect x="774" y="405" width="8" height="20" fill="#8B0000">
+<animate attributeName="opacity" values="0;1;0" dur="1.4s" repeatCount="indefinite"/>
+</rect>
+</svg>
