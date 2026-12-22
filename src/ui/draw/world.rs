@@ -7,7 +7,7 @@ use ratatui::{
     widgets::Paragraph,
 };
 
-use crate::game::{Game, Room, Scene, MIN_H, MIN_W};
+use crate::game::{Game, Room, Scene, MIN_H, MIN_W, NPC_OX};
 use super::sprites::sprite;
 use super::hub::draw_hud;
 
@@ -156,6 +156,60 @@ fn draw_entrance(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
                 buf[(tx as u16, ty)]
                     .set_symbol(ch.encode_utf8(&mut tmp))
                     .set_fg(color);
+            }
+        }
+    }
+
+    // NPC в подъезде
+    let npc_xi = left as i32 + NPC_OX;
+    if npc_xi > left as i32 && npc_xi < right as i32 {
+        let npc_x = npc_xi as u16;
+        buf[(npc_x, floor_y - 3)]
+            .set_symbol("O")
+            .set_fg(Color::Rgb(205, 215, 255));
+        for (i, s) in ["/", "|", "\\"].iter().enumerate() {
+            buf[(npc_x + i as u16 - 1, floor_y - 2)]
+                .set_symbol(s)
+                .set_fg(Color::Rgb(130, 150, 190));
+        }
+        buf[(npc_x, floor_y - 1)]
+            .set_symbol("П")
+            .set_fg(Color::Rgb(130, 170, 150));
+
+        // облачко с репликой
+        if now < game.npc_msg_until {
+            let bx = npc_xi - 4;
+            let by = floor_y as i32 - 7;
+            let border = Color::Rgb(175, 165, 135);
+            let text_color = Color::Rgb(255, 228, 160);
+            let lines: [(&str, Color); 3] = [
+                ("╭───────╮", border),
+                ("│Привет!│", text_color),
+                ("╰───┬───╯", border),
+            ];
+            if by > ceiling_y as i32 {
+                for (r, (line, color)) in lines.iter().enumerate() {
+                    let ty = by + r as i32;
+                    if ty <= ceiling_y as i32 || ty >= floor_y as i32 {
+                        continue;
+                    }
+                    for (c, ch) in line.chars().enumerate() {
+                        let tx = bx + c as i32;
+                        if tx < left as i32 || tx > right as i32 {
+                            continue;
+                        }
+                        let mut tmp = [0u8; 4];
+                        buf[(tx as u16, ty as u16)]
+                            .set_symbol(ch.encode_utf8(&mut tmp))
+                            .set_fg(*color);
+                    }
+                }
+                let tail_y = floor_y as i32 - 4;
+                if tail_y > ceiling_y as i32 && tail_y < floor_y as i32 {
+                    buf[(npc_x, tail_y as u16)]
+                        .set_symbol("│")
+                        .set_fg(border);
+                }
             }
         }
     }

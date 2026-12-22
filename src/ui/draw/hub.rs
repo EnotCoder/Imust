@@ -6,7 +6,7 @@ use ratatui::{
     widgets::Paragraph,
 };
 use std::time::Instant;
-use crate::game::{Game, Room, near};
+use crate::game::{near, near_npc, Game, Room};
 
 pub fn draw_hud(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
     let area = frame.area();
@@ -45,9 +45,13 @@ pub fn draw_hud(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
             if near(game, room).is_some() { "действие!  " } else { "действие  " },
             bar,
         ),
-        Span::styled("Q/Esc ", accent),
-        Span::styled("выход", bar),
     ];
+    if near_npc(game, room) {
+        spans.push(Span::styled("S ", accent));
+        spans.push(Span::styled("сказать  ", bar));
+    }
+    spans.push(Span::styled("Q/Esc ", accent));
+    spans.push(Span::styled("выход", bar));
     if now < game.msg_until && !game.msg.is_empty() {
         spans.push(Span::styled("  │ ", bar));
         spans.push(Span::styled(game.msg.clone(), accent));

@@ -15,6 +15,7 @@ pub enum Action {
     Quit,
     Move(i32),
     Interact,
+    Say,
     Confirm,
     None,
 }
@@ -35,6 +36,7 @@ pub struct Game {
     pub objs: Vec<Obj>,
     pub msg: String,
     pub msg_until: Instant,
+    pub npc_msg_until: Instant,
     pub scene: Scene,
     pub scene_start: Instant,
     pub transition: Option<Transition>,
@@ -83,6 +85,7 @@ impl Game {
             ],
             msg: String::new(),
             msg_until: now,
+            npc_msg_until: now,
             scene: Scene::Menu,
             scene_start: now,
             transition: None,
@@ -143,6 +146,13 @@ impl Game {
                 self.last_move = now;
             }
             Action::Interact => interact(self, room, now),
+            Action::Say => {
+                if near_npc(self, room) {
+                    self.msg = "Привет!".to_string();
+                    self.msg_until = now + Duration::from_secs(3);
+                    self.npc_msg_until = self.msg_until;
+                }
+            }
             _ => {}
         }
         false
@@ -154,4 +164,11 @@ pub fn near(game: &Game, room: &Room) -> Option<usize> {
     game.objs.iter().position(|o| {
         (game.x - (room.left as i32 + o.ox)).abs() <= 2
     })
+}
+
+// позиция NPC в подъезде (в клетках от левого края комнаты)
+pub const NPC_OX: i32 = 60;
+
+pub fn near_npc(game: &Game, room: &Room) -> bool {
+    (game.x - (room.left as i32 + NPC_OX)).abs() <= 2
 }
