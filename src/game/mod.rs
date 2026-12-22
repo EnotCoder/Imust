@@ -120,6 +120,10 @@ impl Game {
         if self.transition.is_some() {
             return false;
         }
+        if self.scene == Scene::Ending {
+            return matches!(action, Action::Confirm)
+                && now.duration_since(self.scene_start) >= Duration::from_millis(400);
+        }
         if self.scene == Scene::Menu {
             if action == Action::Confirm {
                 self.finish_cutscene(now);
@@ -138,7 +142,7 @@ impl Game {
                 self.x += dir;
                 self.last_move = now;
             }
-            Action::Interact => interact(self, room),
+            Action::Interact => interact(self, room, now),
             _ => {}
         }
         false

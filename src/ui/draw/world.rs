@@ -23,6 +23,10 @@ fn draw_scene(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
         super::menu::draw_menu(frame, game, room, now);
         return;
     }
+    if game.scene == Scene::Ending {
+        super::ending::draw_ending(frame, game, now);
+        return;
+    }
     if game.scene.is_cutscene() {
         super::cutscene::draw_cutscene(frame, game, room, now);
         return;

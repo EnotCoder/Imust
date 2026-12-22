@@ -5,6 +5,7 @@ pub enum Scene {
     Menu,         // главное меню
     RoadCrossing, // ролик на улице
     Entrance,     // подъезд
+    Ending,       // финальный экран
 }
 
 impl Scene {
@@ -18,6 +19,7 @@ impl Scene {
             Scene::Menu => None,
             Scene::RoadCrossing => Some(Duration::from_secs(6)),
             Scene::Entrance => None,
+            Scene::Ending => None,
         }
     }
 
@@ -25,7 +27,8 @@ impl Scene {
         match self {
             Scene::Menu => Some(Scene::RoadCrossing),
             Scene::RoadCrossing => Some(Scene::Entrance),
-            Scene::Entrance => None,
+            Scene::Entrance => Some(Scene::Ending),
+            Scene::Ending => None,
         }
     }
 }

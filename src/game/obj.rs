@@ -1,4 +1,4 @@
-use super::{Game, Room};
+use super::{Game, Room, Scene};
 use super::near;
 use std::time::{Duration, Instant};
 
@@ -24,26 +24,33 @@ impl Obj {
     }
 }
 
-pub fn interact(game: &mut Game, room: &Room) {
+pub fn interact(game: &mut Game, room: &Room, now: Instant) {
     let Some(i) = near(game, room) else { return };
 
-    let text = {
+    let (kind, open) = {
         let o = &mut game.objs[i];
         o.open = !o.open;
-        match (o.kind, o.open) {
-            (Kind::Door, true) => "Дверь открыта",
-            (Kind::Door, false) => "Дверь закрыта",
-            (Kind::Mailbox, true) => "Почтовые ящики открыты",
-            (Kind::Mailbox, false) => "Почтовые ящики заперты",
-            (Kind::Elevator, true) => "Лифт открыт",
-            (Kind::Elevator, false) => "Лифт закрыт. Кнопка не горит",
-            (Kind::Radiator, true) => "Батарея тёплая",
-            (Kind::Radiator, false) => "Батарея еле тёплая",
-            (Kind::Panel, true) => "Щиток открыт",
-            (Kind::Panel, false) => "Щиток закрыт",
-        }
+        (o.kind, o.open)
+    };
+
+    // открытый лифт запускает финальный экран
+    if kind == Kind::Elevator && open {
+        game.transition_to(Scene::Ending, now);
+        return;
+    }
+
+    let text = match (kind, open) {
+        (Kind::Door, true) => "Дверь открыта",
+        (Kind::Door, false) => "Дверь закрыта",
+        (Kind::Mailbox, true) => "Почтовые ящики открыты",
+        (Kind::Mailbox, false) => "Почтовые ящики заперты",
+        (Kind::Elevator, _) => "Лифт закрыт. Кнопка не горит",
+        (Kind::Radiator, true) => "Батарея тёплая",
+        (Kind::Radiator, false) => "Батарея еле тёплая",
+        (Kind::Panel, true) => "Щиток открыт",
+        (Kind::Panel, false) => "Щиток закрыт",
     };
 
     game.msg = text.to_string();
-    game.msg_until = Instant::now() + Duration::from_secs(2);
+    game.msg_until = now + Duration::from_secs(2);
 }
