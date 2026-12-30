@@ -1,6 +1,8 @@
 use std::time::{Duration, Instant};
 
+
 use super::{Game, Scene, say};
+
 
 /// Глава игры. Сейчас реализованы первые две.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -8,6 +10,7 @@ pub enum Act {
     Entrance, // Акт 1. Подъезд
     Floors,   // Акт 2. Этажи
 }
+
 
 impl Act {
     pub fn number(self) -> u8 {
@@ -17,6 +20,7 @@ impl Act {
         }
     }
 
+
     pub fn title(self) -> &'static str {
         match self {
             Act::Entrance => "Подъезд",
@@ -25,9 +29,18 @@ impl Act {
     }
 }
 
+
 /// Ширина и высота ASCII-карт комнат Акта 1 (из плана «Комнаты.md»).
 pub const MAP_COLS: i32 = 71;
 pub const MAP_ROWS: usize = 9;
+
+
+/// Охранник: в начале его не видно. После сигнализации он выбегает
+/// с GUARD_START и останавливается на GUARD_END.
+pub const GUARD_START: i32 = 40;
+pub const GUARD_END: i32 = 16;
+pub const GUARD_WALK_MS: u64 = 1100;
+
 
 /// Предмет, который герой может подобрать и использовать.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -36,6 +49,7 @@ pub enum Item {
     Phone,       // '=' — телефон
     ElevatorKey, // '+' — ключ от лифта
 }
+
 
 impl Item {
     pub fn glyph(self) -> char {
@@ -46,6 +60,7 @@ impl Item {
         }
     }
 
+
     pub fn name(self) -> &'static str {
         match self {
             Item::CarKey => "ключ от машины (7)",
@@ -54,6 +69,7 @@ impl Item {
         }
     }
 }
+
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Hotspot {
@@ -70,6 +86,7 @@ pub enum Hotspot {
     TakeElevator,  // лифт: переход в Акт 2
 }
 
+
 /// Фигура, нарисованная в статичной схеме: убираем её и рисуем живым спрайтом.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Figure {
@@ -77,12 +94,14 @@ pub enum Figure {
     Guard,
 }
 
+
 pub struct Spot {
     pub ox: i32,
     pub radius: i32,
     pub label: &'static str,
     pub kind: Hotspot,
 }
+
 
 pub struct Act1Room {
     pub title: &'static str,
@@ -94,6 +113,7 @@ pub struct Act1Room {
     pub spots: &'static [Spot],
 }
 
+
 /// Плавное перемещение NPC по карте комнаты.
 #[derive(Clone, Copy)]
 pub struct Walk {
@@ -103,10 +123,12 @@ pub struct Walk {
     pub duration: Duration,
 }
 
+
 impl Walk {
     pub fn new(from: i32, to: i32, now: Instant, duration: Duration) -> Self {
         Walk { from, to, start: now, duration }
     }
+
 
     pub fn x(&self, now: Instant) -> i32 {
         let p = (now.duration_since(self.start).as_millis() as f32
@@ -115,10 +137,12 @@ impl Walk {
         self.from + ((self.to - self.from) as f32 * p).round() as i32
     }
 
+
     pub fn done(&self, now: Instant) -> bool {
         now.duration_since(self.start) >= self.duration
     }
 }
+
 
 #[derive(Default, Clone, Copy)]
 pub struct Act1State {
@@ -130,10 +154,18 @@ pub struct Act1State {
     pub concierge_walk: Option<Walk>,
 }
 
+
 impl Act1State {
-    pub fn guard_x(&self, now: Instant) -> i32 {
-        self.guard_walk.map_or(16, |w| w.x(now))
+    /// Охранник виден только после запуска ходьбы (сигнализации).
+    pub fn guard_visible(&self) -> bool {
+        self.guard_walk.is_some()
     }
+
+
+    pub fn guard_x(&self, now: Instant) -> i32 {
+        self.guard_walk.map_or(GUARD_START, |w| w.x(now))
+    }
+
 
     pub fn concierge_x(&self, now: Instant) -> i32 {
         match self.concierge_walk {
@@ -143,9 +175,11 @@ impl Act1State {
     }
 }
 
+
 pub fn has_item(game: &Game, item: Item) -> bool {
     game.inventory.contains(&item)
 }
+
 
 pub fn add_item(game: &mut Game, item: Item) {
     if !has_item(game, item) {
@@ -153,12 +187,15 @@ pub fn add_item(game: &mut Game, item: Item) {
     }
 }
 
+
 pub const ACT1_ROOMS: [Act1Room; 4] = [
     Act1Room {
         title: "Вход",
         goal: "Взять ключ (7), отвлечь охранника машиной и войти в подъезд",
         start_x: 21,
-        figure: Some((16, Figure::Guard)),
+        // колонка вырезает охранника из статичной карты; живой спрайт
+        // появляется только после сигнализации и останавливается здесь
+        figure: Some((GUARD_END, Figure::Guard)),
         concierge_x: None,
         rows: &[
             r"███████████████████████████████████████████████████████████████████████",
@@ -247,6 +284,7 @@ pub const ACT1_ROOMS: [Act1Room; 4] = [
     },
 ];
 
+
 /// Ближайшая точка взаимодействия в комнате Акта 1.
 pub fn near_spot(game: &Game) -> Option<usize> {
     let room = game.scene.location()?;
@@ -255,10 +293,12 @@ pub fn near_spot(game: &Game) -> Option<usize> {
         .position(|s| (game.x - s.ox).abs() <= s.radius)
 }
 
+
 pub fn interact_act1(game: &mut Game, now: Instant) {
     let Some(i) = near_spot(game) else { return };
     let kind = game.scene.location().unwrap().spots[i].kind;
     let mut st = game.act1; // Act1State: Copy, меняем локально и записываем обратно
+
 
     match kind {
         Hotspot::CarKey => {
@@ -275,7 +315,12 @@ pub fn interact_act1(game: &mut Game, now: Instant) {
             } else if !st.guard_distracted {
                 st.alarm = true;
                 st.guard_distracted = true;
-                st.guard_walk = Some(Walk::new(16, 43, now, Duration::from_millis(1200)));
+                st.guard_walk = Some(Walk::new(
+                    GUARD_START,
+                    GUARD_END,
+                    now,
+                    Duration::from_millis(GUARD_WALK_MS),
+                ));
                 say(game, "Дзынь! Сигнализация — охранник бежит к машине", now);
             } else {
                 say(game, "Охранник у машины. Бегите к двери!", now);
@@ -356,6 +401,7 @@ pub fn interact_act1(game: &mut Game, now: Instant) {
             }
         }
     }
+
 
     game.act1 = st;
     game.msg_until = now + Duration::from_secs(3);

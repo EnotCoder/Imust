@@ -1,12 +1,16 @@
 use std::time::{Duration, Instant};
 
+
 use ratatui::{Frame, buffer::Buffer, style::Color, style::Style};
+
 
 use crate::game::{Figure, Game, Room, MAP_COLS, MAP_ROWS, near_spot};
 use super::sprites::player_pose;
 
+
 const NIGHT: Color = Color::Rgb(8, 10, 20);
 const HALL: Color = Color::Rgb(7, 8, 12);
+
 
 fn hash(a: u32, b: u32) -> u32 {
     let mut h = a
@@ -15,6 +19,7 @@ fn hash(a: u32, b: u32) -> u32 {
     h = (h ^ (h >> 13)).wrapping_mul(1_274_126_177);
     h ^ (h >> 16)
 }
+
 
 fn mix(a: Color, b: Color, t: f32) -> Color {
     let (Color::Rgb(ar, ag, ab), Color::Rgb(br, bg, bb)) = (a, b) else {
@@ -28,6 +33,7 @@ fn mix(a: Color, b: Color, t: f32) -> Color {
     Color::Rgb(f(ar, br), f(ag, bg), f(ab, bb))
 }
 
+
 fn put(buf: &mut Buffer, x: u16, y: u16, ch: char, fg: Color, bg: Color) {
     let mut tmp = [0u8; 4];
     buf[(x, y)]
@@ -35,6 +41,7 @@ fn put(buf: &mut Buffer, x: u16, y: u16, ch: char, fg: Color, bg: Color) {
         .set_fg(fg)
         .set_bg(bg);
 }
+
 
 fn color_of(ch: char, row: usize, col: i32, outdoor: bool, elapsed_ms: u128) -> Color {
     match ch {
@@ -90,6 +97,7 @@ fn color_of(ch: char, row: usize, col: i32, outdoor: bool, elapsed_ms: u128) -> 
     }
 }
 
+
 fn draw_stars(buf: &mut Buffer, top: u16, left: u16, right: u16, bottom: u16) {
     for y in top..bottom {
         for x in left..=right {
@@ -101,6 +109,7 @@ fn draw_stars(buf: &mut Buffer, top: u16, left: u16, right: u16, bottom: u16) {
         }
     }
 }
+
 
 /// Трёхстрочный персонаж: голова, руки, ноги.
 #[allow(clippy::too_many_arguments)]
@@ -134,7 +143,8 @@ fn draw_actor(
     }
 }
 
-/// Отрисовка одной из комнат Акта 1 по готовой ASCII-карте из «Комнаты.md».
+
+/// Отрисовка одной из комнат Акта 1
 pub fn draw_act_room(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
     let Some(loc) = game.scene.location() else { return };
     let Room { ry, rw, rh, left, right, .. } = *room;
@@ -147,6 +157,7 @@ pub fn draw_act_room(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
     let bg = if outdoor { NIGHT } else { HALL };
     let buf = frame.buffer_mut();
 
+
     // фон комнаты
     for y in top..bottom {
         for x in left..=right {
@@ -156,6 +167,7 @@ pub fn draw_act_room(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
     if outdoor {
         draw_stars(buf, top, left, right, bottom);
     }
+
 
     // карта фиксированной ширины 71: если не помещается — прокрутка за игроком
     let inner_w = right - left + 1;
@@ -171,11 +183,13 @@ pub fn draw_act_room(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
         + (inner_h.saturating_sub(MAP_ROWS as u16 + 1) / 2)
             .min(inner_h.saturating_sub(MAP_ROWS as u16));
 
+
     let elapsed = now - game.scene_start;
     let elapsed_ms = elapsed.as_millis();
     let pulse = (elapsed_ms / 380) % 2 == 0;
     let spot_i = near_spot(game);
     let active_ox = spot_i.map(|i| loc.spots[i].ox);
+
 
     // цель комнаты и подсказка о ближайшем объекте
     if inner_h >= MAP_ROWS as u16 + 2 {
@@ -190,7 +204,8 @@ pub fn draw_act_room(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
             .bg(bg));
     }
 
-    // статичная карта (фигуры из схемы убираем — их рисуем живыми)
+
+    // статичная карта
     for (r, row) in loc.rows.iter().enumerate() {
         let y = map_y + r as u16;
         if y >= bottom {
@@ -227,6 +242,7 @@ pub fn draw_act_room(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
         }
     }
 
+
     // маркер [E] над активной точкой на верхней стене карты
     if let Some(ox) = active_ox {
         let mx = start_x as i32 + ox - offset;
@@ -246,6 +262,7 @@ pub fn draw_act_room(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
         }
     }
 
+
     // пыль из-под ног
     for d in &game.dust {
         let age = now.duration_since(d.born).as_millis();
@@ -263,8 +280,10 @@ pub fn draw_act_room(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
         }
     }
 
-    // охранник уходит к машине, когда срабатывает сигнализация
-    if loc.figure == Some((16, Figure::Guard)) {
+
+    // охранник: не виден, пока не сработала сигнализация,
+    // потом бежит с GUARD_START к GUARD_END и остаётся там
+    if matches!(loc.figure, Some((_, Figure::Guard))) && game.act1.guard_visible() {
         let walking = game.act1.guard_walk.is_some_and(|w| !w.done(now));
         let (head, arms, legs) = player_pose(Duration::from_millis(elapsed_ms as u64), walking);
         let gx = start_x as i32 + game.act1.guard_x(now) - offset;
@@ -274,6 +293,7 @@ pub fn draw_act_room(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
             Color::Rgb(72, 82, 112), bg,
         );
     }
+
 
     // Зинаида Павловна идёт в комнату <<P>> после звонка
     if loc.concierge_x.is_some() {
@@ -286,6 +306,7 @@ pub fn draw_act_room(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
         }
     }
 
+
     // игрок (поверх карты и NPC)
     let moving = now.duration_since(game.last_move) < Duration::from_millis(500);
     let (head, arms, legs) = player_pose(elapsed, moving);
@@ -295,6 +316,7 @@ pub fn draw_act_room(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
         Color::Rgb(255, 220, 180), Color::Rgb(150, 150, 150),
         Color::Rgb(90, 140, 255), bg,
     );
+
 
     // рамка комнаты
     let wall = Color::DarkGray;
@@ -307,6 +329,7 @@ pub fn draw_act_room(frame: &mut Frame, game: &Game, room: &Room, now: Instant) 
         put(buf, room.rx + rw - 1, y, '█', wall, Color::Reset);
     }
 }
+
 
 /// Короткая заставка в начале акта.
 pub fn draw_act_title(frame: &mut Frame, game: &Game, now: Instant) {
@@ -326,6 +349,7 @@ pub fn draw_act_title(frame: &mut Frame, game: &Game, now: Instant) {
         ((1.0 - p) / 0.82).clamp(0.0, 1.0)
     };
 
+
     let area = frame.area();
     let title = format!(" АКТ {}. {} ", act.number(), act.title().to_uppercase());
     let bar = "═".repeat(title.chars().count());
@@ -340,6 +364,7 @@ pub fn draw_act_title(frame: &mut Frame, game: &Game, now: Instant) {
     let bg = Color::Rgb(4, 5, 9);
     let fg = mix(bg, Color::Rgb(255, 200, 90), alpha);
     let border = mix(bg, Color::Rgb(150, 112, 56), alpha);
+
 
     let buf = frame.buffer_mut();
     for (i, line) in lines.iter().enumerate() {
