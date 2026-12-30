@@ -1,10 +1,15 @@
 use std::time::{Duration, Instant};
 
+pub mod act;
 pub mod dust;
 pub mod obj;
 pub mod room;
 pub mod scene;
 
+#[cfg(test)]
+mod tests;
+
+pub use act::*;
 pub use scene::*;
 pub use dust::*;
 pub use obj::*;
@@ -16,6 +21,7 @@ pub enum Action {
     Move(i32),
     Interact,
     Say,
+    Inventory,
     Confirm,
     None,
 }
@@ -34,6 +40,8 @@ pub struct Game {
     pub x: i32,
     pub dust: Vec<Dust>,
     pub objs: Vec<Obj>,
+    pub inventory: Vec<Item>,
+    pub act1: Act1State,
     pub msg: String,
     pub msg_until: Instant,
     pub npc_msg_until: Instant,
@@ -42,11 +50,22 @@ pub struct Game {
     pub transition: Option<Transition>,
 }
 
+/// Показать сообщение в нижней панели.
+pub fn say(game: &mut Game, text: &str, now: Instant) {
+    game.msg = text.to_string();
+    game.msg_until = now + Duration::from_secs(2);
+}
+
 impl Game {
     pub fn set_scene(&mut self, scene: Scene, now: Instant) {
         self.scene = scene;
         self.scene_start = now;
         self.start = now; // таймер на 25 минут пойдёт с начала сцены
+        self.dust.clear();
+        self.x = match scene.location() {
+            Some(loc) => loc.start_x,
+            None => 12, // Акт 2: подъезд с лифтом
+        };
     }
 
     pub fn transition_to(&mut self, scene: Scene, now: Instant) {
@@ -83,6 +102,8 @@ impl Game {
                 Obj::new(76, Kind::Door),     // квартира
                 Obj::new(86, Kind::Radiator), // батарея
             ],
+            inventory: Vec::new(),
+            act1: Act1State::default(),
             msg: String::new(),
             msg_until: now,
             npc_msg_until: now,
@@ -111,8 +132,12 @@ impl Game {
                 self.finish_cutscene(now);
             }
         }
-        let min = room.left as i32 + 1;
-        let max = (room.right as i32 - 1).max(min);
+        let (min, max) = if self.scene.location().is_some() {
+            (1, MAP_COLS - 2)
+        } else {
+            let min = room.left as i32 + 1;
+            (min, (room.right as i32 - 1).max(min))
+        };
         self.x = self.x.clamp(min, max);
         self.dust
             .retain(|d| now.duration_since(d.born) < Duration::from_millis(400));
@@ -145,13 +170,28 @@ impl Game {
                 self.x += dir;
                 self.last_move = now;
             }
-            Action::Interact => interact(self, room, now),
-            Action::Say => {
+            Action::Interact => {
+                if self.scene.location().is_some() {
+                    interact_act1(self, now);
+                } else {
+                    interact(self, room, now);
+                }
+            }
+            Action::Say if self.scene == Scene::Floors => {
                 if near_npc(self, room) {
                     self.msg = "Привет!".to_string();
                     self.msg_until = now + Duration::from_secs(3);
                     self.npc_msg_until = self.msg_until;
                 }
+            }
+            Action::Inventory => {
+                self.msg = if self.inventory.is_empty() {
+                    "Инвентарь пуст".to_string()
+                } else {
+                    let list: Vec<&str> = self.inventory.iter().map(|i| i.name()).collect();
+                    format!("Инвентарь: {}", list.join(", "))
+                };
+                self.msg_until = now + Duration::from_secs(3);
             }
             _ => {}
         }
@@ -159,7 +199,7 @@ impl Game {
     }
 }
 
-// индекс объекта (ящик или дверь), рядом с которым стоит игрок
+// индекс объекта (ящик или дверь), рядом с которым стоит игрок (Акт 2)
 pub fn near(game: &Game, room: &Room) -> Option<usize> {
     game.objs.iter().position(|o| {
         (game.x - (room.left as i32 + o.ox)).abs() <= 2

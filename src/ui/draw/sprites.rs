@@ -1,5 +1,30 @@
+use std::time::Duration;
+
 use crate::game::{Kind, Obj};
 use ratatui::style::Color;
+
+/// Поза игрока: голова, руки и ноги в зависимости от движения.
+pub fn player_pose(t: Duration, moving: bool) -> (&'static str, [&'static str; 3], &'static str) {
+    let step = (t.as_millis() / 110) as usize % 4;
+    if moving {
+        (
+            if step % 2 == 1 { "o" } else { "O" },
+            [
+                ["/", "|", "\\"],
+                ["/", "|", "|"],
+                ["/", "|", "\\"],
+                ["|", "|", "\\"],
+            ][step],
+            ["/", "|", "\\", "|"][step],
+        )
+    } else {
+        (
+            if (t.as_millis() / 700) % 2 == 0 { "O" } else { "o" },
+            ["/", "|", "\\"],
+            "П",
+        )
+    }
+}
 
 // картинка объекта: строки (по 5 символов), цвет, насколько поднять над полом
 pub fn sprite(o: &Obj, _tick: u128) -> (&'static [&'static str], Color, u16) {

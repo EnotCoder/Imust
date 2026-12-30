@@ -1,6 +1,5 @@
-use super::{Game, Room, Scene};
-use super::near;
-use std::time::{Duration, Instant};
+use super::{Game, Room, Scene, near, say};
+use std::time::Instant;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Kind {
@@ -51,6 +50,5 @@ pub fn interact(game: &mut Game, room: &Room, now: Instant) {
         (Kind::Panel, false) => "Щиток закрыт",
     };
 
-    game.msg = text.to_string();
-    game.msg_until = now + Duration::from_secs(2);
+    say(game, text, now);
 }

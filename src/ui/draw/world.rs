@@ -8,13 +8,15 @@ use ratatui::{
 };
 
 use crate::game::{Game, Room, Scene, MIN_H, MIN_W, NPC_OX};
-use super::sprites::sprite;
+use super::sprites::{player_pose, sprite};
 use super::hub::draw_hud;
 
 pub fn draw(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
     draw_scene(frame, game, room, now);
     if game.transition.is_some() {
         super::transition::draw_transition(frame, game, now);
+    } else {
+        super::act_room::draw_act_title(frame, game, now);
     }
 }
 
@@ -45,32 +47,17 @@ fn draw_scene(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
         return;
     }
 
-    draw_entrance(frame, game, room, now);
+    if game.scene.location().is_some() {
+        super::act_room::draw_act_room(frame, game, room, now);
+    } else {
+        draw_entrance(frame, game, room, now);
+    }
 }
 
 fn draw_entrance(frame: &mut Frame, game: &Game, room: &Room, now: Instant) {
     let t = game.start.elapsed();
     let moving = now.duration_since(game.last_move) < Duration::from_millis(500);
-    let step = (t.as_millis() / 110) as usize % 4;
-
-    let (head, arms, legs) = if moving {
-        (
-            if step % 2 == 1 { "o" } else { "O" },
-            [
-                ["/", "|", "\\"],
-                ["/", "|", "|"],
-                ["/", "|", "\\"],
-                ["|", "|", "\\"],
-            ][step],
-            ["/", "|", "\\", "|"][step],
-        )
-    } else {
-        (
-            if (t.as_millis() / 700) % 2 == 0 { "O" } else { "o" },
-            ["/", "|", "\\"],
-            "Π",
-        )
-    };
+    let (head, arms, legs) = player_pose(t, moving);
 
     let Room { rx, ry, rw, rh, floor_y, left, right } = *room;
     let bottom = ry + rh - 1;
